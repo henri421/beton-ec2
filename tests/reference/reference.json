@@ -1,0 +1,529 @@
+{
+ "materiaux": {
+  "c25": {
+   "fck": 25,
+   "gammaC": 1.5,
+   "alphaCc": 1,
+   "fcd": 16.666666666666668,
+   "law": "parabola-rectangle",
+   "epsC2": 0.002,
+   "epsCu2": 0.0035,
+   "n": 2
+  },
+  "c40": {
+   "fck": 40,
+   "gammaC": 1.5,
+   "alphaCc": 1,
+   "fcd": 26.666666666666668,
+   "law": "parabola-rectangle",
+   "epsC2": 0.002,
+   "epsCu2": 0.0035,
+   "n": 2
+  },
+  "b500": {
+   "fyk": 500,
+   "gammaS": 1.15,
+   "Es": 200000,
+   "fyd": 434.7826086956522,
+   "epsYd": 0.002173913043478261
+  },
+  "fctm32": 3.023810519747695
+ },
+ "flexionPoutre": {
+  "neutralAxisDepth": 85.78585843806613,
+  "M_Rd": 168.87920609456935,
+  "N_Rd": 0,
+  "converged": true
+ },
+ "flexionComposeePoutre": {
+  "neutralAxisDepth": 151.9862335822927,
+  "M_Rd": 215.77290284152062,
+  "N_Rd": 299.99999999999994,
+  "converged": true
+ },
+ "flexionDalle": {
+  "neutralAxisDepth": 12.659706940294118,
+  "M_Rd": 28.126225163068074,
+  "N_Rd": -2.9103830456733704e-14,
+  "converged": true
+ },
+ "biaxialPoteau": {
+  "neutralAxis": {
+   "angle": 0.6375413998112063,
+   "offset": -18.937022190865264
+  },
+  "neutralAxisDepth": 260.8196183373907,
+  "M_Rd": {
+   "y": 193.92922879704776,
+   "z": 96.96461640752761
+  },
+  "M_Rd_magnitude": 216.81947010560808,
+  "N_Rd": 1199.9999999999995,
+  "leverArm": 251.2235680227298,
+  "compression": {
+   "force": 1425.7842357221862,
+   "y": 68.00791731184574,
+   "z": -112.26214277621438
+  },
+  "tension": {
+   "force": 225.78423572218668,
+   "y": 1.4210854715202004e-14,
+   "z": 150
+  },
+  "rootCount": 1,
+  "innerSolves": 28,
+  "converged": true
+ },
+ "biaxialPieu": {
+  "neutralAxis": {
+   "angle": 0,
+   "offset": -98.80131959224326
+  },
+  "neutralAxisDepth": 201.19868040775674,
+  "M_Rd": {
+   "y": 288.84622146298125,
+   "z": 1.3038516044616699e-14
+  },
+  "M_Rd_magnitude": 288.84622146298125,
+  "N_Rd": 799.9999999999999,
+  "leverArm": 322.08191311332723,
+  "compression": {
+   "force": 1200.4825240151554,
+   "y": 1.0085272569822412e-14,
+   "z": -199.82255494965742
+  },
+  "tension": {
+   "force": 400.48252401515583,
+   "y": 0,
+   "z": 122.2593581636698
+  },
+  "rootCount": 1,
+  "innerSolves": 25,
+  "converged": true
+ },
+ "biaxialTe": {
+  "neutralAxis": {
+   "angle": 0,
+   "offset": -338.5551393620654
+  },
+  "neutralAxisDepth": 41.28357031535397,
+  "M_Rd": {
+   "y": 4.5698491910197365,
+   "z": 0
+  },
+  "M_Rd_magnitude": 4.5698491910197365,
+  "N_Rd": 1.8917489796876906e-13,
+  "leverArm": 32.807362622133496,
+  "compression": {
+   "force": 139.2934032416439,
+   "y": 0,
+   "z": -362.6460722995529
+  },
+  "tension": {
+   "force": 139.29340324164372,
+   "y": 0,
+   "z": -329.8387096774194
+  },
+  "rootCount": 1,
+  "innerSolves": 25,
+  "converged": true
+ },
+ "tauxPoteau": {
+  "utilization": 0.41252162020516875,
+  "mode": "constant-N",
+  "capacity": {
+   "neutralAxis": {
+    "angle": 0.6375413998112063,
+    "offset": -18.937022190865264
+   },
+   "neutralAxisDepth": 260.8196183373907,
+   "M_Rd": {
+    "y": 193.92922879704776,
+    "z": 96.96461640752761
+   },
+   "M_Rd_magnitude": 216.81947010560808,
+   "N_Rd": 1199.9999999999995,
+   "leverArm": 251.2235680227298,
+   "compression": {
+    "force": 1425.7842357221862,
+    "y": 68.00791731184574,
+    "z": -112.26214277621438
+   },
+   "tension": {
+    "force": 225.78423572218668,
+    "y": 1.4210854715202004e-14,
+    "z": 150
+   },
+   "rootCount": 1,
+   "innerSolves": 28,
+   "converged": true
+  }
+ },
+ "courbeNM": [
+  {
+   "neutralAxisDepth": 0.4,
+   "N": -524.5093821645568,
+   "M": 0
+  },
+  {
+   "neutralAxisDepth": 1.1392143473743208,
+   "N": -516.3606064127626,
+   "M": 1.621606374607034
+  },
+  {
+   "neutralAxisDepth": 3.2445233231587487,
+   "N": -497.91988473984367,
+   "M": 5.2807976593351516
+  },
+  {
+   "neutralAxisDepth": 9.240518800332637,
+   "N": -445.17416155592,
+   "M": 15.56224470125758
+  },
+  {
+   "neutralAxisDepth": 26.317328986302723,
+   "N": -297.10625655826493,
+   "M": 42.9871134170769
+  },
+  {
+   "neutralAxisDepth": 74.95269691441534,
+   "N": 512.0960884338704,
+   "M": 167.67455890021122
+  },
+  {
+   "neutralAxisDepth": 213.4679692482523,
+   "N": 1827.19841538493,
+   "M": 281.24271075138773
+  },
+  {
+   "neutralAxisDepth": 607.9644331811735,
+   "N": 4419.215400453949,
+   "M": 49.37641356481296
+  },
+  {
+   "neutralAxisDepth": 1731.504512433224,
+   "N": 4690.9735730003395,
+   "M": 9.419985981689523
+  },
+  {
+   "neutralAxisDepth": 4931.386957768267,
+   "N": 4712.297598797956,
+   "M": 2.5452803189535027
+  },
+  {
+   "neutralAxisDepth": 14044.766936860522,
+   "N": 4715.833671495286,
+   "M": 0.8137186630214527
+  },
+  {
+   "neutralAxisDepth": "Infinity",
+   "N": 4717.045389485312,
+   "M": 1.4901161193847656e-14
+  }
+ ],
+ "tranchantSansCadres": {
+  "ok": true,
+  "utilization": 0.7139160038544629,
+  "VRd": 70.03625038526644,
+  "VRdc": 70.03625038526644,
+  "shearReinforcementRequired": false,
+  "VRds": null,
+  "VRdmax": null,
+  "failureMode": null,
+  "withoutLinks": {
+   "VRdc": 70.03625038526644,
+   "VRdcEquation": 70.03625038526644,
+   "VRdcMinimum": 50.83290641897234,
+   "minimumGoverns": false,
+   "k": 1.6666666666666665,
+   "rhoL": 0.006981317007977318,
+   "sigmaCp": 0,
+   "CRdc": 0.12,
+   "k1": 0.15,
+   "vMin": 0.3765400475479433,
+   "geometry": {
+    "bw": 300,
+    "d": 450,
+    "Asl": 942.4777960769379,
+    "Ac": 150000
+   }
+  },
+  "withLinks": null
+ },
+ "tranchantAvecCadres": {
+  "ok": true,
+  "utilization": 0.8134585980252428,
+  "VRd": 221.2773956006724,
+  "VRdc": 83.53625038526644,
+  "shearReinforcementRequired": true,
+  "VRds": 221.2773956006724,
+  "VRdmax": 377.0689655172414,
+  "failureMode": null,
+  "withoutLinks": {
+   "VRdc": 83.53625038526644,
+   "VRdcEquation": 83.53625038526644,
+   "VRdcMinimum": 64.33290641897234,
+   "minimumGoverns": false,
+   "k": 1.6666666666666665,
+   "rhoL": 0.006981317007977318,
+   "sigmaCp": 0.6666666666666666,
+   "CRdc": 0.12,
+   "k1": 0.15,
+   "vMin": 0.3765400475479433,
+   "geometry": {
+    "bw": 300,
+    "d": 450,
+    "Asl": 942.4777960769379,
+    "Ac": 150000
+   }
+  },
+  "withLinks": {
+   "VRds": 221.2773956006724,
+   "VRdmax": 377.0689655172414,
+   "VRd": 221.2773956006724,
+   "strutsGovern": false,
+   "cotTheta": 2.5,
+   "z": 405,
+   "nu1": 0.54,
+   "alphaCw": 1,
+   "fywd": 434.7826086956522,
+   "AswOverS": 0.5026548245743669,
+   "geometry": {
+    "bw": 300,
+    "d": 450,
+    "Asl": 942.4777960769379,
+    "Ac": 150000
+   }
+  }
+ },
+ "tranchantDalle": {
+  "VRdc": 84.14570696119917,
+  "VRdcEquation": 73.19989994308952,
+  "VRdcMinimum": 84.14570696119917,
+  "minimumGoverns": true,
+  "k": 2,
+  "rhoL": 0.002309994598227789,
+  "sigmaCp": 0,
+  "CRdc": 0.12,
+  "k1": 0.15,
+  "vMin": 0.4949747468305833,
+  "geometry": {
+   "bw": 1000,
+   "d": 170,
+   "Asl": 392.69908169872417,
+   "Ac": 200000
+  }
+ },
+ "tranchantCadres": {
+  "VRds": 221.2773956006724,
+  "VRdmax": 377.0689655172414,
+  "VRd": 221.2773956006724,
+  "strutsGovern": false,
+  "cotTheta": 2.5,
+  "z": 405,
+  "nu1": 0.54,
+  "alphaCw": 1,
+  "fywd": 434.7826086956522,
+  "AswOverS": 0.5026548245743669,
+  "geometry": {
+   "bw": 300,
+   "d": 450,
+   "Asl": 942.4777960769379,
+   "Ac": 150000
+  }
+ },
+ "serviceContraintes": {
+  "neutralAxisZ": -91.36039335219519,
+  "sigmaC": 7.753964976041097,
+  "sigmaS": 213.61610128744042,
+  "sigmaCLimit": 15,
+  "sigmaSLimit": 400,
+  "ok": true,
+  "converged": true
+ },
+ "fissuresPoutre": {
+  "wk": 0.2756414481954684,
+  "wMax": 0.3,
+  "ok": true,
+  "srMax": 324.40570096462096,
+  "epsilonDifference": 0.0008496812706307195,
+  "acEff": 34136.03933521952,
+  "rhoEff": 0.027609465375338548,
+  "phiEq": 34.64101615137755,
+  "wideSpacing": false,
+  "sigmaS": 213.61610128744042,
+  "converged": true
+ },
+ "fissuresDalle": {
+  "wk": 0.567348199655445,
+  "wMax": 0.3,
+  "ok": false,
+  "srMax": 582.6790959796142,
+  "epsilonDifference": 0.0009736889542975717,
+  "acEff": 53584.073086706834,
+  "rhoEff": 0.007328653069416352,
+  "phiEq": 22.360679774997898,
+  "wideSpacing": false,
+  "sigmaS": 324.56298476585727,
+  "reason": "ouverture de fissure 0.567 mm au-dela de la limite 0.300 mm",
+  "converged": true
+ },
+ "etatFissurationDalle": {
+  "mode": "auto",
+  "state": "uncracked",
+  "forced": false,
+  "criterionState": "uncracked",
+  "fctEff": 2.564963920015045,
+  "Mcr": 18.11143409876486,
+  "McrReason": null,
+  "uncracked": {
+   "zG": 1.8727457137797905,
+   "A": 205497.78714378213,
+   "I": 692885106.6595877,
+   "sigmaCTop": 1.4702689484106568,
+   "sigmaCBottom": -1.4162124909755034,
+   "sigmaC": 1.4702689484106568,
+   "sigmaCt": 1.4162124909755034,
+   "tensionFibre": "bottom",
+   "sigmaS": 14.748604126013689,
+   "neutralAxisZ": 1.8727457137797905
+  }
+ },
+ "courbure": {
+  "curvature": 0.0000034010781429158434,
+  "curvatureUncracked": 0.0000015977512676328275,
+  "curvatureCracked": 0.000003665839732533967,
+  "zeta": 0.8719776285630123,
+  "crackingMoment": 40.48069113038269,
+  "cracked": true,
+  "effectiveStiffness": 23521952933258.297,
+  "converged": true
+ },
+ "minimumPoutre": 180.06046718505618,
+ "dispositionsPoutre": {
+  "ok": false,
+  "elementType": "beam",
+  "longitudinal": {
+   "asProvided": 1168.672467135403,
+   "asMin": 180.06046718505618,
+   "asMax": 6000,
+   "underReinforced": false,
+   "overReinforced": false,
+   "ok": true
+  },
+  "web": {
+   "rhoW": "NaN",
+   "rhoWMin": 0.0008,
+   "aswMin": 48,
+   "missingArea": "NaN",
+   "ok": false,
+   "reason": "armature d ame insuffisante au sens du §9.2.2(5) : rho_w = NaN pour un minimum de 8.000e-4, soit NaN mm² manquants par cours",
+   "applicable": true,
+   "notApplicableReason": null
+  },
+  "violations": [
+   "§9.2.2 : armature d ame insuffisante au sens du §9.2.2(5) : rho_w = NaN pour un minimum de 8.000e-4, soit NaN mm² manquants par cours"
+  ]
+ },
+ "dispositionsPoteau": {
+  "ok": true,
+  "elementType": "column",
+  "longitudinal": {
+   "asProvided": 1206.3715789784806,
+   "asMin": 320,
+   "asMax": 6400,
+   "underReinforced": false,
+   "overReinforced": false,
+   "ok": true
+  },
+  "web": {
+   "rhoW": 0,
+   "rhoWMin": 0.0010119288512538814,
+   "aswMin": null,
+   "missingArea": null,
+   "ok": true,
+   "applicable": false,
+   "notApplicableReason": "poteau : les armatures transversales relèvent du §9.5.3 (diamètres et espacements), hors du périmètre de ce module"
+  },
+  "violations": []
+ },
+ "geneCentrale": {
+  "k": 1,
+  "kc": 1,
+  "d1": 30,
+  "Act": 200000,
+  "hcEff": 80,
+  "AcEff": 80000,
+  "fctEff": 2.564963920015045,
+  "sigmaS": 500,
+  "nappes": 2,
+  "AsMince": 1025.985568006018,
+  "AsEpais": 1025.985568006018,
+  "Borne": 1025.985568006018,
+  "AsMin": 1025.985568006018,
+  "AsMinceParNappe": 512.992784003009,
+  "AsEpaisParNappe": 512.992784003009,
+  "BorneParNappe": 512.992784003009,
+  "AsMinParNappe": 512.992784003009,
+  "approach": "mince",
+  "massive": false,
+  "method": "din",
+  "thicknessConvention": "ec2",
+  "sources": {
+   "fctEff": "calcule",
+   "sigmaS": "calcule",
+   "k": "calcule",
+   "kc": "calcule",
+   "d1": "calcule",
+   "hcEff": "calcule",
+   "Act": "calcule",
+   "AcEff": "calcule"
+  },
+  "warnings": []
+ },
+ "geneFlexion": {
+  "k": 1,
+  "kc": 0.4,
+  "d1": 30,
+  "Act": 100000,
+  "hcEff": 75,
+  "AcEff": 75000,
+  "fctEff": 2.564963920015045,
+  "sigmaS": 500,
+  "nappes": 1,
+  "AsMince": 205.19711360120363,
+  "AsEpais": 512.992784003009,
+  "Borne": 512.992784003009,
+  "AsMin": 205.19711360120363,
+  "AsMinceParNappe": 205.19711360120363,
+  "AsEpaisParNappe": 512.992784003009,
+  "BorneParNappe": 512.992784003009,
+  "AsMinParNappe": 205.19711360120363,
+  "approach": "mince",
+  "massive": false,
+  "method": "din",
+  "thicknessConvention": "ec2",
+  "sources": {
+   "fctEff": "calcule",
+   "sigmaS": "calcule",
+   "k": "calcule",
+   "kc": "calcule",
+   "d1": "calcule",
+   "hcEff": "calcule",
+   "Act": "calcule",
+   "AcEff": "calcule"
+  },
+  "warnings": []
+ },
+ "meyer": {
+  "AsFace": 967.4709297958258,
+  "AsTotal": 1934.9418595916516,
+  "regime": "fissure-unique",
+  "k": 0.8,
+  "kc": 1,
+  "Acr": 125000,
+  "AcFace": 150000,
+  "hGrenz": 312.5,
+  "fctEff": 1.3
+ }
+}
