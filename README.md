@@ -23,12 +23,18 @@ poutres continues, et à terme poteau, semelle, voile, dalle).
 - **2ᵉ génération (EN 1992-1-1:2023)** : f_ctm, d_dg, V_Rd,c sans armatures d'effort tranchant
   (8.20, 8.27), armature minimale de flexion (12.1). Le reste du moteur suit la 1ʳᵉ génération.
 
+- **Chemins de calcul** (`cheminTranchantSansCadres`, `cheminTranchantSansCadres2023`) : la
+  vérification rendue au format `VerificationMoteur` d'aedificium-ui, avec ses données, ses étapes
+  et leurs formules Excel. L'outil en tire sa note (`versElementsNote`) et son classeur
+  (`versClasseur`) sans réécrire le calcul ; les tests vérifient que formules et moteur
+  concordent.
+
 Unités : mm, MPa, kN, kN·m.
 
 ## Utilisation
 
 ```json
-"devDependencies": { "beton-ec2": "github:henri421/beton-ec2#v0.2.0" }
+"devDependencies": { "beton-ec2": "github:henri421/beton-ec2#v0.3.0" }
 ```
 
 ```ts

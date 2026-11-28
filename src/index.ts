@@ -158,3 +158,7 @@ export type { Tranchant2023Entree, Tranchant2023Resultat } from './generation202
 export {
   GAMMA_V_2023, fctm2023, ddg2023, shearWithoutLinks2023, minimumFlexuralArea2023, minimumFlexuralArea2004,
 } from './generation2023/beton-2023';
+
+// --- Chemins de calcul (VerificationMoteur d'aedificium-ui) : note et classeur Excel communs ---
+export type { DonneeMoteur, EtapeCalcul, VerificationMoteur } from './chemins/verification';
+export { cheminTranchantSansCadres, cheminTranchantSansCadres2023 } from './chemins/tranchant';
