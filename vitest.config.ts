@@ -11,6 +11,8 @@ const LENTS = [
 
 export default defineConfig(({ mode }) => ({
   test: {
+    // Suite complete : les tests lents depassent largement 5 s (reglage repris de section-uls).
+    testTimeout: mode === 'complet' ? 300_000 : 60_000,
     include: ['tests/**/*.test.ts'],
     exclude: mode === 'complet' ? [] : LENTS,
   },
