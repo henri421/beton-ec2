@@ -20,6 +20,7 @@ const NOMS = [
   'uncrackedProperties', 'utilizationRatio', 'verifyBiaxial', 'verifyCrackWidth', 'verifyDetailing',
   'verifySection', 'verifyServiceState', 'verifyServiceUniaxial', 'verifyShear', 'verifyUniaxial',
   'webReinforcementRatio',
+  'GAMMA_V_2023', 'fctm2023', 'ddg2023', 'shearWithoutLinks2023', 'minimumFlexuralArea2023', 'minimumFlexuralArea2004',
 ];
 
 describe('entree publique de beton-ec2', () => {

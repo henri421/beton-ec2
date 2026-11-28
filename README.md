@@ -20,13 +20,15 @@ poutres continues, et à terme poteau, semelle, voile, dalle).
 - **ELS** : contraintes, état de fissuration, ouverture des fissures, courbure (§7).
 - **Dispositions constructives** : minimums et maximums longitudinaux et d'âme (§9), armatures
   minimales sous déformation gênée (§7.3.2 et méthode de Meyer).
+- **2ᵉ génération (EN 1992-1-1:2023)** : f_ctm, d_dg, V_Rd,c sans armatures d'effort tranchant
+  (8.20, 8.27), armature minimale de flexion (12.1). Le reste du moteur suit la 1ʳᵉ génération.
 
 Unités : mm, MPa, kN, kN·m.
 
 ## Utilisation
 
 ```json
-"devDependencies": { "beton-ec2": "github:henri421/beton-ec2#v0.1.0" }
+"devDependencies": { "beton-ec2": "github:henri421/beton-ec2#v0.2.0" }
 ```
 
 ```ts
