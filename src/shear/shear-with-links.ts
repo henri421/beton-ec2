@@ -1,3 +1,4 @@
+import { nu1 as nu1De } from '../model/coefficients';
 import type { Section } from '../model/section';
 import type { NormProfile } from '../model/norm-profile';
 import type { ShearGeometry } from './shear-geometry';
@@ -101,7 +102,7 @@ export function shearWithLinks(
   // une section flechie sans effort normal significatif.
   const z = 0.9 * d;
 
-  const nu1 = options?.nu1 ?? 0.6 * (1 - fck / 250);
+  const nu1 = options?.nu1 ?? nu1De(fck);
   const alphaCw = options?.alphaCw ?? 1;
   const fywd = links.fywk / norm.gammaS;
 

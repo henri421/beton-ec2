@@ -9,6 +9,7 @@ export { ec2Recommended } from './norms/ec2-recommended';
 
 export type { ConcreteMaterial, ConcreteLaw } from './model/concrete';
 export { createConcrete, fctmDepuisFck } from './model/concrete';
+export { coefficientCRdc, coefficientEchelle, contrainteMinimale, nu1, nuPrime } from './model/coefficients';
 export { concreteStress } from './constitutive/concrete-law';
 
 export type { SteelMaterial } from './model/steel';

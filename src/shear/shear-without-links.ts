@@ -1,3 +1,4 @@
+import { coefficientCRdc, coefficientEchelle, contrainteMinimale } from '../model/coefficients';
 import type { Section } from '../model/section';
 import type { NormProfile } from '../model/norm-profile';
 import type { ShearGeometry } from './shear-geometry';
@@ -65,18 +66,18 @@ export function shearWithoutLinks(
   const { bw, d, Asl, Ac } = geometry;
   const fck = section.concrete.fck;
 
-  const CRdc = options?.CRdc ?? 0.18 / norm.gammaC;
+  const CRdc = options?.CRdc ?? coefficientCRdc(norm.gammaC);
   const k1 = options?.k1 ?? 0.15;
 
   // ECRETAGE 1 — `k <= 2,0`, avec `d` en mm. L'oublier surestime la
   // resistance de toute section mince (d < 200 mm), donc des dalles.
-  const k = Math.min(1 + Math.sqrt(200 / d), 2.0);
+  const k = coefficientEchelle(d);
 
   // ECRETAGE 2 — `rho_l <= 0,02`. L'oublier surestime la resistance de
   // toute section fortement armee.
   const rhoL = Math.min(Asl / (bw * d), 0.02);
 
-  const vMin = options?.vMin ?? 0.035 * k ** 1.5 * Math.sqrt(fck);
+  const vMin = options?.vMin ?? contrainteMinimale(k, fck);
 
   // `sigma_cp = N_Ed / A_c`, plafonnee a `0,2 · f_cd`.
   //

@@ -6,7 +6,7 @@ import * as api from '../src/index';
  * l'importe ; en ajouter un se fait en ajoutant aussi son nom ici.
  */
 const NOMS = [
-  'FCTM_PAR_CLASSE', 'barArea', 'barDiameterOf', 'barsAtPitch', 'capacityAtAngle', 'checkBarPlacement',
+  'FCTM_PAR_CLASSE', 'coefficientCRdc', 'coefficientEchelle', 'contrainteMinimale', 'nu1', 'nuPrime', 'barArea', 'barDiameterOf', 'barsAtPitch', 'capacityAtAngle', 'checkBarPlacement',
   'checkLongitudinal', 'checkWebReinforcement', 'choixDeBarres', 'circularRebarCage', 'circularSection',
   'concreteArea', 'concreteStress', 'concreteStressAt', 'crackedProperties', 'crackingState',
   'createConcrete', 'createSteel', 'ec2Recommended', 'effectiveRestraintHeight', 'effectiveTensionArea',
