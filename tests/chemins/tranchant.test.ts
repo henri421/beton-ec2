@@ -4,7 +4,7 @@ import {
   type ClasseurCalcul, type VerificationMoteur as VerificationUi,
 } from 'aedificium-ui';
 import {
-  cheminTranchantSansCadres, cheminTranchantSansCadres2023, createConcrete, createSteel, ec2Recommended,
+  cheminTranchantAvecCadres, cheminTranchantSansCadres, cheminTranchantSansCadres2023, shearWithLinks, createConcrete, createSteel, ec2Recommended,
   rectangularSection, shearWithoutLinks, shearWithoutLinks2023, type VerificationMoteur,
 } from '../../src/index';
 
@@ -66,5 +66,39 @@ describe('chemin du tranchant sans cadres, EN 1992-1-1:2023', () => {
 
   it('le classeur se construit et respecte le gabarit', () => {
     expect(verifierGabaritXlsx(classeurDeCalcul(classeur(cheminTranchantSansCadres2023(dalle2023))))).toEqual([]);
+  });
+});
+
+describe('chemin du tranchant avec cadres droits, EN 1992-1-1:2004', () => {
+  const cadres = { Asw: 2 * aire(8), s: 150, fywk: 500 };
+  for (const cotTheta of [1, 2.5]) {
+    it(`cot theta = ${cotTheta} : meme V_Rd que le moteur, formules Excel concordantes`, () => {
+      const v = cheminTranchantAvecCadres(poutre, cadres, { V_Ed: 150 }, profil, { cotTheta });
+      expect(valeur(v, 'V_Rd')).toBe(shearWithLinks(poutre, cadres, profil, { cotTheta }).VRd);
+      expect(ecartsDeConcordance(classeur(v))).toEqual([]);
+    });
+  }
+
+  it('V_Rd,s = (A_sw / s) z f_ywd cot theta = 176,9 kN pour 2 HA 8 / 150, cot theta = 2,5', () => {
+    const v = cheminTranchantAvecCadres(poutre, cadres, { V_Ed: 150 }, profil);
+    // 100,53 / 150 * 405 * 434,78 * 2,5 / 1000
+    expect(valeur(v, 'V_Rd_s')).toBeCloseTo(((2 * aire(8)) / 150) * 405 * (500 / 1.15) * 2.5 / 1000, 9);
+    expect(tauxVerification(v)).toBeCloseTo(150 / valeur(v, 'V_Rd'), 12);
+  });
+
+  it('nu_1 saisi : donnee, et non etape', () => {
+    const v = cheminTranchantAvecCadres(poutre, cadres, { V_Ed: 150 }, profil, { nu1: 0.5 });
+    expect(v.donnees.some((d) => d.nom === 'nu_1')).toBe(true);
+    expect(v.etapes.some((e) => e.nom === 'nu_1')).toBe(false);
+    expect(ecartsDeConcordance(classeur(v))).toEqual([]);
+  });
+
+  it('bielles qui gouvernent : message', () => {
+    const dense = { Asw: 4 * aire(12), s: 75, fywk: 500 };
+    expect(cheminTranchantAvecCadres(poutre, dense, { V_Ed: 150 }, profil).messages[0]).toMatch(/bielles gouvernent/);
+  });
+
+  it('le classeur se construit et respecte le gabarit', () => {
+    expect(verifierGabaritXlsx(classeurDeCalcul(classeur(cheminTranchantAvecCadres(poutre, cadres, { V_Ed: 150 }, profil))))).toEqual([]);
   });
 });

@@ -161,4 +161,4 @@ export {
 
 // --- Chemins de calcul (VerificationMoteur d'aedificium-ui) : note et classeur Excel communs ---
 export type { DonneeMoteur, EtapeCalcul, VerificationMoteur } from './chemins/verification';
-export { cheminTranchantSansCadres, cheminTranchantSansCadres2023 } from './chemins/tranchant';
+export { cheminTranchantAvecCadres, cheminTranchantSansCadres, cheminTranchantSansCadres2023 } from './chemins/tranchant';

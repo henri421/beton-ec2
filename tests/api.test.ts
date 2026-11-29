@@ -20,7 +20,7 @@ const NOMS = [
   'uncrackedProperties', 'utilizationRatio', 'verifyBiaxial', 'verifyCrackWidth', 'verifyDetailing',
   'verifySection', 'verifyServiceState', 'verifyServiceUniaxial', 'verifyShear', 'verifyUniaxial',
   'webReinforcementRatio',
-  'cheminTranchantSansCadres', 'cheminTranchantSansCadres2023',
+  'cheminTranchantAvecCadres', 'cheminTranchantSansCadres', 'cheminTranchantSansCadres2023',
   'GAMMA_V_2023', 'fctm2023', 'ddg2023', 'shearWithoutLinks2023', 'minimumFlexuralArea2023', 'minimumFlexuralArea2004',
 ];
 
