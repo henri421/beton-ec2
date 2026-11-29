@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  classeurDeCalcul, ecartsDeConcordance, tauxVerification, verifierGabaritXlsx, versClasseur, versElementsNote,
+  classeurDeCalcul, constatsAffichage, definirLangue, ecartsDeConcordance, tauxVerification, verifierGabaritXlsx, versClasseur, versElementsNote,
   type ClasseurCalcul, type VerificationMoteur as VerificationUi,
 } from 'aedificium-ui';
 import {
@@ -110,4 +110,28 @@ describe('chemin du tranchant avec cadres droits, EN 1992-1-1:2004', () => {
   it('le classeur se construit et respecte le gabarit', () => {
     expect(verifierGabaritXlsx(classeurDeCalcul(classeur(cheminTranchantAvecCadres(poutre, cadres, { V_Ed: 150 }, profil))))).toEqual([]);
   });
+});
+
+describe('etapes de la note conformes aux regles d affichage de la suite', () => {
+  const chemins = (): VerificationMoteur[] => [
+    cheminTranchantSansCadres(poutre, { V_Ed: 50, N_Ed: 300 }, profil),
+    cheminTranchantSansCadres2023(dalle2023),
+    cheminTranchantAvecCadres(poutre, { Asw: 2 * aire(8), s: 150, fywk: 500 }, { V_Ed: 150 }, profil),
+  ];
+  const texte = (v: VerificationMoteur): string =>
+    versElementsNote(v).flatMap((e) => (e.type === 'etape' ? [e.formule, e.substituee, e.resultat] : [])).join(' | ');
+  for (const langue of ['fr', 'en'] as const) {
+    it(`${langue} : ni chapeau, ni plus de trois decimales${langue === 'en' ? ', ni virgule decimale' : ''}`, () => {
+      definirLangue(langue);
+      try {
+        for (const v of chemins()) {
+          // Les symboles a indice (f_ck) sont mis en forme par la note elle-meme : on ne controle que les nombres.
+          const c = constatsAffichage(texte(v), { langue }).filter((x) => /chapeau|« \^ »|decimales|virgule decimale|zero inutile/.test(x));
+          expect(c, v.nom).toEqual([]);
+        }
+      } finally {
+        definirLangue('fr');
+      }
+    });
+  }
 });

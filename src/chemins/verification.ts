@@ -6,6 +6,13 @@
  * s'écrivent alors une fois ici, pour tous les outils qui appellent le moteur.
  */
 
+/** Échelle d'affichage dans la note (aedificium-ui v1.22.1). */
+export interface AffichageNote {
+  facteur: number;
+  unite: string;
+  decimales?: number;
+}
+
 export interface DonneeMoteur {
   grandeur: string;
   symbole: string;
@@ -15,6 +22,7 @@ export interface DonneeMoteur {
   unite: string;
   decimales?: number;
   source?: string;
+  affichage?: AffichageNote;
 }
 
 export interface EtapeCalcul {
@@ -29,6 +37,7 @@ export interface EtapeCalcul {
   formule?: string;
   /** Expression lisible pour la note. */
   expression?: string;
+  affichage?: AffichageNote;
 }
 
 export interface VerificationMoteur {
