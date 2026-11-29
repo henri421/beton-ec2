@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  classeurDeCalcul, ecartsDeConcordance, tauxVerification, verifierGabaritXlsx, versClasseur,
+  classeurDeCalcul, ecartsDeConcordance, tauxVerification, verifierGabaritXlsx, versClasseur, versElementsNote,
   type ClasseurCalcul, type VerificationMoteur as VerificationUi,
 } from 'aedificium-ui';
 import {
@@ -84,6 +84,15 @@ describe('chemin du tranchant avec cadres droits, EN 1992-1-1:2004', () => {
     // 100,53 / 150 * 405 * 434,78 * 2,5 / 1000
     expect(valeur(v, 'V_Rd_s')).toBeCloseTo(((2 * aire(8)) / 150) * 405 * (500 / 1.15) * 2.5 / 1000, 9);
     expect(tauxVerification(v)).toBeCloseTo(150 / valeur(v, 'V_Rd'), 12);
+  });
+
+  it('note : chaque etape montre son expression avec les valeurs', () => {
+    const v = cheminTranchantAvecCadres(poutre, cadres, { V_Ed: 150 }, profil);
+    const etapes = versElementsNote(v).flatMap((e) => (e.type === 'etape' ? [e] : []));
+    expect(etapes.map((e) => e.substituee)).toEqual([
+      '0,9 · 450', '500 / 1,15', '0,6 · (1 − 25 / 250)',
+      '(100,531 / 150) · 405 · 434,8 · 2,5', '1 · 300 · 405 · 0,54 · 16,667 / (2,5 + 1 / 2,5)', 'min(295,037 ; 377,069)',
+    ]);
   });
 
   it('nu_1 saisi : donnee, et non etape', () => {

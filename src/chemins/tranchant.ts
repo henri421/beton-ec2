@@ -127,7 +127,7 @@ export function cheminTranchantAvecCadres(
     { grandeur: 'Limite d’élasticité de calcul des cadres', symbole: 'f_ywd', nom: 'f_ywd', valeur: r.fywd, unite: 'MPa', decimales: 1, formule: 'f_ywk/gamma_S', expression: 'f_ywk / γ_S' },
     ...(nu1Saisi ? [] : [{ grandeur: 'Coefficient de réduction du béton fissuré', symbole: 'ν_1', nom: 'nu_1', valeur: r.nu1, unite: '', decimales: 4, formule: '0.6*(1-f_ck/250)', expression: '0,6 (1 − f_ck / 250)', clause: '(6.6N)' }]),
     { grandeur: 'Résistance des cadres', symbole: 'V_Rd,s', nom: 'V_Rd_s', valeur: r.VRds, unite: 'kN', formule: 'A_sw/s_cadres*z_levier*f_ywd*cot_theta/1000', expression: '(A_sw / s) z f_ywd cot θ', clause: '(6.8)' },
-    { grandeur: 'Résistance des bielles', symbole: 'V_Rd,max', nom: 'V_Rd_max', valeur: r.VRdmax, unite: 'kN', formule: 'alpha_cw*b_w*z_levier*nu_1*f_cd/(cot_theta+1/cot_theta)/1000', expression: 'α_cw b_w z ν_1 f_cd / (cot θ + tan θ)', clause: '(6.9)' },
+    { grandeur: 'Résistance des bielles', symbole: 'V_Rd,max', nom: 'V_Rd_max', valeur: r.VRdmax, unite: 'kN', formule: 'alpha_cw*b_w*z_levier*nu_1*f_cd/(cot_theta+1/cot_theta)/1000', expression: 'α_cw b_w z ν_1 f_cd / (cot θ + 1 / cot θ)', clause: '(6.9)' },
     { grandeur: 'Résistance à l’effort tranchant', symbole: 'V_Rd', nom: 'V_Rd', valeur: r.VRd, unite: 'kN', formule: 'MIN(V_Rd_s,V_Rd_max)', expression: 'min(V_Rd,s ; V_Rd,max)', clause: '6.2.3(1)' },
   ];
   return {
