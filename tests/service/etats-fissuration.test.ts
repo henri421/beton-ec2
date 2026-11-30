@@ -126,3 +126,12 @@ describe('etatsDeFissuration — section entierement comprimee', () => {
     expect(r.etatI.sigmaBas).toBeGreaterThan(0);
   });
 });
+
+describe('etatsDeFissuration — moment qui tend une face sans armature', () => {
+  it('pas d etat II, avec son motif, au lieu de contraintes sans equilibre', () => {
+    const r = etatsDeFissuration(poutre(), { N: 0, M: -80 });
+    expect(r.etatII).toBeNull();
+    expect(r.motifEtatII).toContain('aucune armature dans la moitié tendue');
+    expect(etatsDeFissuration(poutre(), { N: 0, M: 80 }).motifEtatII).toBeNull();
+  });
+});

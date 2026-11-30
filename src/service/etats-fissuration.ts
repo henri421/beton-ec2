@@ -58,8 +58,13 @@ export interface EtatsDeFissuration {
   /** Etat designe par le critere du §7.1(2) (`criterionState === 'cracked'`). */
   fissure: boolean;
   etatI: EtatHomogeneise;
-  /** null si la section est entierement comprimee (pas d'axe neutre, pas d'etat II). */
+  /**
+   * null si la section est entierement comprimee (pas d'axe neutre) ou si aucune
+   * armature n'est du cote tendu (moment qui tend une face sans acier) : l'etat II,
+   * beton tendu neglige, n'equilibre alors rien. `motifEtatII` dit pourquoi.
+   */
   etatII: EtatHomogeneise | null;
+  motifEtatII: string | null;
 }
 
 function verticesDe(section: Section): Vertex[] {
@@ -124,7 +129,17 @@ export function etatsDeFissuration(
   const service = verifyServiceUniaxial(sectionII, actionII, { n, nBands });
 
   let etatII: EtatHomogeneise | null = null;
-  if (service.converged && Number.isFinite(service.neutralAxisZ)) {
+  let motifEtatII: string | null = null;
+  // Une armature tendue doit etre dans la moitie tendue de la section : une barre
+  // juste sous l'axe neutre, pres de la face comprimee, donne un equilibre elastique
+  // a bras de levier quasi nul (contraintes sans signification physique).
+  const armatureTendue =
+    service.converged && Number.isFinite(service.neutralAxisZ) && sectionII.rebars.some((r) => r.z > service.neutralAxisZ && r.z > (zTop + zBottom) / 2);
+  if (!service.converged || !Number.isFinite(service.neutralAxisZ)) {
+    motifEtatII = 'section entièrement comprimée : pas d’état fissuré';
+  } else if (!armatureTendue) {
+    motifEtatII = 'aucune armature dans la moitié tendue : l’état fissuré n’a pas de sens physique';
+  } else {
     const zNa = service.neutralAxisZ;
     const p = crackedProperties(sectionII, zNa, n, nBands);
     // Transport de l'origine (centroide) a l'axe neutre (Huygens).
@@ -157,5 +172,6 @@ export function etatsDeFissuration(
     fissure: cr.criterionState === 'cracked',
     etatI,
     etatII,
+    motifEtatII,
   };
 }
