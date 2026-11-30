@@ -82,6 +82,10 @@ export type {
 } from './service/cracking-state';
 export { crackingState, verifyServiceState } from './service/cracking-state';
 
+// --- Etats homogeneises I et II en service (axes neutres, inerties, diagrammes) ---
+export type { EtatHomogeneise, EtatsDeFissuration } from './service/etats-fissuration';
+export { etatsDeFissuration } from './service/etats-fissuration';
+
 // --- Etat d'equilibre sous sollicitation donnee (ELU), contrainte des aciers ---
 export type { BarState, SectionStateResult, SectionStateOptions } from './solvers/section-state';
 export { sectionStateAt, concreteStressAt } from './solvers/section-state';

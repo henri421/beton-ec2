@@ -10,7 +10,7 @@ const NOMS = [
   'checkLongitudinal', 'checkWebReinforcement', 'choixDeBarres', 'circularRebarCage', 'circularSection',
   'concreteArea', 'concreteStress', 'concreteStressAt', 'crackedProperties', 'crackingState',
   'createConcrete', 'createSteel', 'ec2Recommended', 'effectiveRestraintHeight', 'effectiveTensionArea',
-  'equivalentBarDiameter', 'faceSegment', 'facteurContraintesPropres', 'fctmDepuisFck', 'formatRow',
+  'equivalentBarDiameter', 'etatsDeFissuration', 'faceSegment', 'facteurContraintesPropres', 'fctmDepuisFck', 'formatRow',
   'integratePolygonBiaxial', 'integrateRectangle', 'interactionCurveAtN', 'interactionCurveNM',
   'interactionDiagramNM', 'isInsideOutline', 'maximumLongitudinalArea', 'meyerRestraintReinforcement',
   'minimumLongitudinalArea', 'minimumRestraintArea', 'minimumWebRatio', 'polygonArea', 'polygonCentroid',
