@@ -8,7 +8,7 @@ import * as api from '../src/index';
 const NOMS = [
   'FCTM_PAR_CLASSE', 'coefficientCRdc', 'coefficientEchelle', 'contrainteMinimale', 'nu1', 'nuPrime', 'barArea', 'barDiameterOf', 'barsAtPitch', 'capacityAtAngle', 'checkBarPlacement',
   'checkLongitudinal', 'checkWebReinforcement', 'choixDeBarres', 'circularRebarCage', 'circularSection',
-  'dispositionsPoteau', 'PARAMETRES_POTEAU_RECOMMANDES', 'concreteArea', 'concreteStress', 'concreteStressAt', 'crackedProperties', 'crackingState',
+  'dispositionsPoteau', 'rotateSection', 'PARAMETRES_POTEAU_RECOMMANDES', 'concreteArea', 'concreteStress', 'concreteStressAt', 'crackedProperties', 'crackingState',
   'createConcrete', 'createSteel', 'ec2Recommended', 'effectiveRestraintHeight', 'effectiveTensionArea',
   'equivalentBarDiameter', 'etatsDeFissuration', 'faceSegment', 'facteurContraintesPropres', 'fctmDepuisFck', 'formatRow',
   'integratePolygonBiaxial', 'integrateRectangle', 'interactionCurveAtN', 'interactionCurveNM',

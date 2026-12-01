@@ -137,6 +137,9 @@ export {
 export type { DetailingResult, WebCheckApplicable } from './detailing/verify-detailing';
 export { verifyDetailing } from './detailing/verify-detailing';
 
+// Rotation d une section (flexion de sens oppose, flexion deviee).
+export { rotateSection } from './geometry/rotate';
+
 // --- Dispositions des poteaux, §9.5 (module pur) ---
 export type {
   ParametresPoteau95,
