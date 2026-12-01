@@ -167,3 +167,10 @@ export {
 // --- Chemins de calcul (VerificationMoteur d'aedificium-ui) : note et classeur Excel communs ---
 export type { DonneeMoteur, EtapeCalcul, VerificationMoteur } from './chemins/verification';
 export { cheminTranchantAvecCadres, cheminTranchantSansCadres, cheminTranchantSansCadres2023 } from './chemins/tranchant';
+
+// Verificateurs partages (PLAN-verificateurs-partages.md)
+export type { OptionsArmatureRequise, ArmatureRequise } from './domains/armature-requise';
+export { armatureRequise } from './domains/armature-requise';
+export type { GeometrieTe, LitProfondeur } from './geometry/section-te';
+export { sectionRectOuTe } from './geometry/section-te';
+export { armatureMinimaleFlexion } from './detailing/minimum-flexion';
