@@ -137,6 +137,16 @@ export {
 export type { DetailingResult, WebCheckApplicable } from './detailing/verify-detailing';
 export { verifyDetailing } from './detailing/verify-detailing';
 
+// --- Dispositions des poteaux, §9.5 (module pur) ---
+export type {
+  ParametresPoteau95,
+  GeometriePoteau95,
+  DonneesPoteau95,
+  ConstatPoteau95,
+  ResultatPoteau95,
+} from './detailing/poteau-9-5';
+export { PARAMETRES_POTEAU_RECOMMANDES, dispositionsPoteau } from './detailing/poteau-9-5';
+
 // --- Fissuration sous deformation genee (Zwang), §7.3.2 ---
 export type {
   RestraintType, RestraintOptions, RestraintResult, RestraintOverrides,
