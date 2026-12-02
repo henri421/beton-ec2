@@ -10,4 +10,6 @@ export interface NormProfile {
   alphaCc: number;
   /** Nombre de bandes pour la méthode des fibres (intégration/fiber-rectangle.ts). */
   nBands: number;
+  /** ε_ud / ε_uk, §3.2.7(2) note 1 (NDP). Absent : 0,9. */
+  epsUdRatio?: number;
 }

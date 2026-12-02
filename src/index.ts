@@ -12,7 +12,7 @@ export { createConcrete, fctmDepuisFck } from './model/concrete';
 export { coefficientCRdc, coefficientEchelle, contrainteMinimale, nu1, nuPrime } from './model/coefficients';
 export { concreteStress } from './constitutive/concrete-law';
 
-export type { SteelMaterial } from './model/steel';
+export type { SteelMaterial, SteelDuctility } from './model/steel';
 export { createSteel } from './model/steel';
 export { steelStress } from './constitutive/steel-law';
 

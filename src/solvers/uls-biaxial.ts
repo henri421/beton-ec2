@@ -3,7 +3,7 @@ import type { NormProfile } from '../model/norm-profile';
 import { rotateSection, rotatePoint, rotateMomentBack } from '../geometry/rotate';
 import { integratePolygonBiaxial } from '../integration/fiber-polygon-biaxial';
 import type { Resultant } from '../integration/fiber-polygon-biaxial';
-import { verifyUniaxial, ultimateStrainField } from './uls-uniaxial';
+import { verifyUniaxial, ultimateStrainField, steelPivot } from './uls-uniaxial';
 
 export interface BiaxialAction {
   /** Effort normal (kN), positif en compression. */
@@ -56,7 +56,10 @@ export interface NeutralAxisState {
   theta: number;
   /** Moment resistant dans le repere de la section (kN·m). */
   M: { y: number; z: number };
-  /** Profondeur d'axe neutre, perpendiculaire, depuis la fibre extreme (mm). */
+  /**
+   * Profondeur d'axe neutre, perpendiculaire, depuis la fibre extreme (mm).
+   * Avec acier a branche inclinee (pivot A) : negative ou -Infinity possible.
+   */
   x: number;
   /** Position de la droite d'axe neutre : -y*sin(theta) + z*cos(theta) = offset. */
   offset: number;
@@ -86,7 +89,13 @@ export function capacityAtAngle(
 
   const zValues = tournee.geometry.vertices.map((v) => v.z);
   const zTop = Math.min(...zValues);
-  const champ = ultimateStrainField(zTop, Math.max(...zValues) - zTop, droit.neutralAxisDepth, section.concrete);
+  const champ = ultimateStrainField(
+    zTop,
+    Math.max(...zValues) - zTop,
+    droit.neutralAxisDepth,
+    section.concrete,
+    steelPivot(tournee, zTop)
+  );
   const r = integratePolygonBiaxial(tournee, champ, norm.nBands);
 
   const M = rotateMomentBack({ y: r.My, z: r.Mz }, theta);
@@ -138,7 +147,7 @@ function wrapToPi(angle: number): number {
  * comparaison sollicitation/capacite releve du domaine d'interaction
  * (session 4).
  *
- * Limitation reconduite des sessions 1 et 2 : pas de pivot acier.
+ * Pivot A (acier a branche inclinee) pris en compte par `ultimateStrainField`.
  */
 export function verifyBiaxial(
   section: Section,

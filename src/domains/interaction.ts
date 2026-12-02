@@ -1,7 +1,7 @@
 import type { Section } from '../model/section';
 import type { NormProfile } from '../model/norm-profile';
 import { capacityAtAngle } from '../solvers/uls-biaxial';
-import { ultimateStrainField } from '../solvers/uls-uniaxial';
+import { ultimateStrainField, steelPivot, profondeurPivotA } from '../solvers/uls-uniaxial';
 import { integratePolygonBiaxial } from '../integration/fiber-polygon-biaxial';
 import { rotateSection } from '../geometry/rotate';
 
@@ -30,9 +30,7 @@ export interface MomentPoint {
  * TROU : le point est omis plutot qu'invente. Le nombre de points rendus
  * peut donc etre inferieur a `steps`.
  *
- * Limitation reconduite des sessions precedentes : pas de branche du pivot
- * acier (la loi acier a branche horizontale n'impose aucune limite de
- * deformation, donc aucun pivot acier n'existe dans le modele).
+ * Acier a branche inclinee : le pivot A est pris en compte via `capacityAtAngle`.
  */
 export function interactionCurveAtN(
   section: Section,
@@ -70,7 +68,8 @@ export interface AxialMomentPoint {
  * profondeur grande la compression quasi uniforme, et le dernier point, a
  * profondeur infinie, la compression pure exacte (deformation uniforme epsC2).
  *
- * Limitation reconduite : pas de branche du pivot acier.
+ * Acier a branche inclinee : la courbe commence par nA points du pivot A
+ * (traction uniforme, puis jusqu'a eps_cu2), avant les points du balayage.
  */
 export function interactionCurveNM(
   section: Section,
@@ -87,14 +86,31 @@ export function interactionCurveNM(
   const zTop = Math.min(...zValues);
   const hauteur = Math.max(...zValues) - zTop;
 
-  const xMin = 1e-3 * hauteur;
-  const xMax = 100 * hauteur;
+  const pivot = steelPivot(polygonale, zTop);
   const points: AxialMomentPoint[] = [];
+
+  // Branche A (pivot A, acier a branche inclinee) : nA points de la traction uniforme (i = 0,
+  // x = -Infinity) jusqu'a eps_cu2, puis les `steps` points du balayage a partir de x_AB.
+  if (pivot) {
+    const { d, epsUd } = pivot;
+    const epsCu2 = section.concrete.epsCu2;
+    const nA = Math.max(2, Math.round(steps / 4));
+    for (let i = 0; i < nA; i++) {
+      const eps = -epsUd + ((epsCu2 + epsUd) * i) / nA;
+      const x = i === 0 ? -Infinity : (d * eps) / (eps + epsUd);
+      const champA = ultimateStrainField(zTop, hauteur, x, section.concrete, pivot);
+      const rA = integratePolygonBiaxial(polygonale, champA, norm.nBands);
+      points.push({ neutralAxisDepth: x, N: rA.N, M: rA.My });
+    }
+  }
+
+  const xMin = pivot ? profondeurPivotA(pivot.d, section.concrete.epsCu2, pivot.epsUd) : 1e-3 * hauteur;
+  const xMax = 100 * hauteur;
 
   for (let i = 0; i < steps; i++) {
     const t = steps === 1 ? 0 : i / (steps - 1);
     const x = steps > 1 && i === steps - 1 ? Infinity : xMin * Math.pow(xMax / xMin, t); // progression geometrique
-    const champ = ultimateStrainField(zTop, hauteur, x, section.concrete);
+    const champ = ultimateStrainField(zTop, hauteur, x, section.concrete, pivot);
     const r = integratePolygonBiaxial(polygonale, champ, norm.nBands);
     points.push({ neutralAxisDepth: x, N: r.N, M: r.My });
   }
@@ -133,12 +149,12 @@ export interface DiagramPointNM extends AxialMomentPoint {
  * montant du cote traction jusqu'a la compression maximale puis en
  * redescendant vers la traction de l'autre sens.
  *
- * AUCUN POINT DE FERMETURE n'est ajoute entre les deux extremites, et ce
- * n'est pas un oubli : le noyau n'a pas de pivot acier (la loi acier bilineaire
- * a branche horizontale n'impose aucune deformation limite), il n'atteint donc
- * jamais la traction pure N = -A_s*f_yd. Refermer le contour dessinerait un
- * domaine qui n'a pas ete calcule — credible et faux. Du cote compression, les
- * deux branches se rejoignent d'elles-memes a la compression pure.
+ * Sans acier a branche inclinee, AUCUN POINT DE FERMETURE n'est ajoute entre
+ * les deux extremites, et ce n'est pas un oubli : sans limite de deformation,
+ * le noyau n'atteint jamais la traction pure N = -A_s*f_yd. Refermer le contour
+ * dessinerait un domaine qui n'a pas ete calcule. Avec acier a branche inclinee
+ * (pivot A), les deux branches se rejoignent d'elles-memes en traction pure.
+ * Du cote compression, elles se rejoignent a la compression pure.
  */
 export function interactionDiagramNM(
   section: Section,
