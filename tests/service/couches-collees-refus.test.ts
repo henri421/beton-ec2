@@ -35,7 +35,8 @@ describe('T6 refus des couches collees hors ELU', () => {
     expect(() => verifyServiceUniaxial(section, action)).toThrow(MOTIF);
     expect(() => crackedProperties(section, 0, 15, 400)).toThrow(MOTIF);
     expect(() => uncrackedProperties(section, 15, 400)).toThrow(MOTIF);
-    expect(() => sectionStateAt(section, action, norme)).toThrow(MOTIF);
+    // sectionStateAt (lois de l'ELU) traite les couches collees depuis la v0.11.0.
+    expect(sectionStateAt(section, action, norme).couches).toHaveLength(1);
     expect(() => crackingState(section, action)).toThrow(MOTIF);
     expect(() => verifyServiceState(section, action)).toThrow(MOTIF);
     expect(() => etatsDeFissuration(section, action)).toThrow(MOTIF);

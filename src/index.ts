@@ -92,7 +92,7 @@ export type { EtatHomogeneise, EtatsDeFissuration } from './service/etats-fissur
 export { etatsDeFissuration } from './service/etats-fissuration';
 
 // --- Etat d'equilibre sous sollicitation donnee (ELU), contrainte des aciers ---
-export type { BarState, SectionStateResult, SectionStateOptions } from './solvers/section-state';
+export type { BarState, BondedLayerState, SectionStateResult, SectionStateOptions } from './solvers/section-state';
 export { sectionStateAt, concreteStressAt } from './solvers/section-state';
 
 export type { CurvatureOptions, CurvatureResult } from './service/curvature';

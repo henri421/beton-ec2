@@ -7,7 +7,7 @@ import { integrateRectangle } from '../integration/fiber-rectangle';
 import { integratePolygon } from '../integration/fiber-polygon';
 import { concreteStress } from '../constitutive/concrete-law';
 import { steelStress } from '../constitutive/steel-law';
-import { refuserCouchesCollees } from '../model/bonded';
+import { bondedStress } from '../constitutive/bonded-law';
 
 /**
  * ETAT D'EQUILIBRE D'UNE SECTION SOUS UNE SOLLICITATION DONNEE (ELU).
@@ -57,6 +57,23 @@ export interface BarState {
   yielded: boolean;
 }
 
+/** Etat d'une couche collee sous la sollicitation appliquee. */
+export interface BondedLayerState {
+  y: number;
+  z: number;
+  area: number;
+  /** Deformation totale du support au niveau de la couche (positive en compression). */
+  eps: number;
+  /** Deformation propre de la couche, eps - eps0 (negative en traction). */
+  epsPropre: number;
+  /** Contrainte (MPa, negative en traction, nulle en compression). */
+  sigma: number;
+  /** Effort dans la couche (kN, negatif en traction). */
+  force: number;
+  /** max(0, -epsPropre) / epsLim : 1 = limite de calcul de la couche atteinte. */
+  ratio: number;
+}
+
 export interface SectionStateResult {
   converged: boolean;
   /** Renseigne des que `converged` est faux. */
@@ -77,6 +94,8 @@ export interface SectionStateResult {
   N: number;
   M: number;
   bars: BarState[];
+  /** Couches collees, dans l'ordre de section.bonded (vide sans couche). */
+  couches: BondedLayerState[];
   /** Traction maximale des armatures (MPa, positive ; 0 si aucune barre tendue). */
   sigmaSMax: number;
   /** Compression maximale des armatures (MPa, positive ; 0 si aucune barre comprimee). */
@@ -136,6 +155,7 @@ const echec = (motif: string): SectionStateResult => ({
   N: NaN,
   M: NaN,
   bars: [],
+  couches: [],
   sigmaSMax: NaN,
   sigmaScMax: NaN,
   utilization: NaN,
@@ -159,7 +179,6 @@ export function sectionStateAt(
   norm: NormProfile,
   options?: SectionStateOptions
 ): SectionStateResult {
-  refuserCouchesCollees(section, 'sectionStateAt');
   const nBands = options?.nBands ?? norm.nBands;
   const tolerance = options?.tolerance ?? 1e-3;
 
@@ -374,6 +393,21 @@ export function sectionStateAt(
     };
   });
 
+  const couches: BondedLayerState[] = (section.bonded ?? []).map((c) => {
+    const eps = strainAt(c.z);
+    const sigma = bondedStress(eps, c);
+    return {
+      y: c.y,
+      z: c.z,
+      area: c.area,
+      eps,
+      epsPropre: eps - c.eps0,
+      sigma,
+      force: (sigma * c.area) / 1000,
+      ratio: Math.max(0, -(eps - c.eps0)) / c.material.epsLim,
+    };
+  });
+
   const epsTop = strainAt(zTop);
   const epsBottom = strainAt(zBottom);
   const epsCMax = Math.max(epsTop, epsBottom);
@@ -396,6 +430,7 @@ export function sectionStateAt(
     N: resultante.N,
     M: resultante.M,
     bars,
+    couches,
     sigmaSMax: bars.reduce((max, b) => Math.max(max, -b.sigma), 0),
     sigmaScMax: bars.reduce((max, b) => Math.max(max, b.sigma), 0),
     utilization: bars.reduce((max, b) => Math.max(max, b.utilization), 0),
