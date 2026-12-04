@@ -1,7 +1,12 @@
 import type { Section } from '../model/section';
 import type { NormProfile } from '../model/norm-profile';
 import { capacityAtAngle } from '../solvers/uls-biaxial';
-import { ultimateStrainField, steelPivot, profondeurPivotA } from '../solvers/uls-uniaxial';
+import {
+  ultimateStrainField,
+  couchesLimites,
+  profondeurPivotGeneralise,
+  profondeurDepuisFibreHaute,
+} from '../solvers/uls-uniaxial';
 import { integratePolygonBiaxial } from '../integration/fiber-polygon-biaxial';
 import { rotateSection } from '../geometry/rotate';
 
@@ -86,25 +91,27 @@ export function interactionCurveNM(
   const zTop = Math.min(...zValues);
   const hauteur = Math.max(...zValues) - zTop;
 
-  const pivot = steelPivot(polygonale, zTop);
+  const couches = couchesLimites(polygonale, zTop);
+  const pivot = couches.length > 0 ? couches : null;
   const points: AxialMomentPoint[] = [];
 
-  // Branche A (pivot A, acier a branche inclinee) : nA points de la traction uniforme (i = 0,
-  // x = -Infinity) jusqu'a eps_cu2, puis les `steps` points du balayage a partir de x_AB.
+  // Branche des couches limitees (acier a branche inclinee, couches collees) : nA points de la
+  // traction uniforme (i = 0, x = -Infinity) jusqu'a eps_cu2, puis les `steps` points du balayage
+  // a partir de x_AB.
   if (pivot) {
-    const { d, epsUd } = pivot;
+    const Lmin = Math.min(...pivot.map((c) => c.L));
     const epsCu2 = section.concrete.epsCu2;
     const nA = Math.max(2, Math.round(steps / 4));
     for (let i = 0; i < nA; i++) {
-      const eps = -epsUd + ((epsCu2 + epsUd) * i) / nA;
-      const x = i === 0 ? -Infinity : (d * eps) / (eps + epsUd);
+      const eps = -Lmin + ((epsCu2 + Lmin) * i) / nA;
+      const x = i === 0 ? -Infinity : profondeurDepuisFibreHaute(pivot, eps);
       const champA = ultimateStrainField(zTop, hauteur, x, section.concrete, pivot);
       const rA = integratePolygonBiaxial(polygonale, champA, norm.nBands);
       points.push({ neutralAxisDepth: x, N: rA.N, M: rA.My });
     }
   }
 
-  const xMin = pivot ? profondeurPivotA(pivot.d, section.concrete.epsCu2, pivot.epsUd) : 1e-3 * hauteur;
+  const xMin = pivot ? profondeurPivotGeneralise(pivot, section.concrete.epsCu2) : 1e-3 * hauteur;
   const xMax = 100 * hauteur;
 
   for (let i = 0; i < steps; i++) {

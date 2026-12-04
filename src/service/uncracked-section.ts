@@ -1,6 +1,7 @@
 import type { Section } from '../model/section';
 import type { HomogenisedProperties } from './cracked-section';
 import { crackedProperties } from './cracked-section';
+import { refuserCouchesCollees } from '../model/bonded';
 
 /**
  * Caracteristiques de la section homogeneisee NON FISSUREE.
@@ -23,5 +24,6 @@ export function uncrackedProperties(
   n: number,
   nBands: number
 ): HomogenisedProperties {
+  refuserCouchesCollees(section, 'uncrackedProperties');
   return crackedProperties(section, Number.POSITIVE_INFINITY, n, nBands);
 }

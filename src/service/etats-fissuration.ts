@@ -5,6 +5,7 @@ import { crackedProperties } from './cracked-section';
 import { crackingState } from './cracking-state';
 import type { CrackingStateOptions } from './cracking-state';
 import { verifyServiceUniaxial } from './verify-service';
+import { refuserCouchesCollees } from '../model/bonded';
 
 /**
  * ETATS HOMOGENEISES I ET II D'UNE SECTION EN SERVICE.
@@ -92,6 +93,7 @@ export function etatsDeFissuration(
   action: Action,
   options?: CrackingStateOptions
 ): EtatsDeFissuration {
+  refuserCouchesCollees(section, 'etatsDeFissuration');
   const n = options?.n ?? 15;
   const nBands = options?.nBands ?? 400;
   const cr = crackingState(section, action, options);

@@ -1,4 +1,5 @@
 import type { Section, RebarLayer } from '../model/section';
+import { refuserCouchesCollees } from '../model/bonded';
 
 export interface EffectiveTensionArea {
   /** Hauteur effective de beton tendu (mm), §7.3.2(3). */
@@ -50,6 +51,7 @@ export function equivalentBarDiameter(areas: number[]): number {
  * rectangulaire leve une erreur plutot que d'etre approximee en silence.
  */
 export function effectiveTensionArea(section: Section, x: number): EffectiveTensionArea {
+  refuserCouchesCollees(section, 'effectiveTensionArea');
   if (section.geometry.kind !== 'rectangle') {
     throw new Error(
       "effectiveTensionArea : geometrie non rectangulaire. Les formules d'aire effective " +

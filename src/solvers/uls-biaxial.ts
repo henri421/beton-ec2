@@ -3,7 +3,7 @@ import type { NormProfile } from '../model/norm-profile';
 import { rotateSection, rotatePoint, rotateMomentBack } from '../geometry/rotate';
 import { integratePolygonBiaxial } from '../integration/fiber-polygon-biaxial';
 import type { Resultant } from '../integration/fiber-polygon-biaxial';
-import { verifyUniaxial, ultimateStrainField, steelPivot } from './uls-uniaxial';
+import { verifyUniaxial, ultimateStrainField, couchesLimites } from './uls-uniaxial';
 
 export interface BiaxialAction {
   /** Effort normal (kN), positif en compression. */
@@ -94,7 +94,7 @@ export function capacityAtAngle(
     Math.max(...zValues) - zTop,
     droit.neutralAxisDepth,
     section.concrete,
-    steelPivot(tournee, zTop)
+    couchesLimites(tournee, zTop)
   );
   const r = integratePolygonBiaxial(tournee, champ, norm.nBands);
 

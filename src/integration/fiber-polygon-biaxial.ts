@@ -3,6 +3,7 @@ import type { PolygonGeometry } from '../geometry/polygon';
 import { polygonSpansAtZ } from '../geometry/scanline';
 import { concreteStress } from '../constitutive/concrete-law';
 import { steelStress } from '../constitutive/steel-law';
+import { bondedStress } from '../constitutive/bonded-law';
 
 /** Resultante (force en valeur absolue, kN) et son point d'application (mm). */
 export interface Resultant {
@@ -92,6 +93,10 @@ export function integratePolygonBiaxial(
     const sigmaAcier = steelStress(eps, rebar.steel);
     const sigmaBetonDeplace = concreteStress(eps, section.concrete);
     ajouter((sigmaAcier - sigmaBetonDeplace) * rebar.area, rebar.y, rebar.z);
+  }
+
+  for (const couche of section.bonded ?? []) {
+    ajouter(bondedStress(strainAt(couche.z), couche) * couche.area, couche.y, couche.z);
   }
 
   return {

@@ -1,5 +1,6 @@
 import type { ConcreteMaterial } from './concrete';
 import type { SteelMaterial } from './steel';
+import type { BondedLayer } from './bonded';
 import type { RectangularGeometry } from '../geometry/rectangle';
 import type { PolygonGeometry } from '../geometry/polygon';
 
@@ -22,6 +23,8 @@ export interface Section {
   geometry: RectangularGeometry | PolygonGeometry;
   concrete: ConcreteMaterial;
   rebars: RebarLayer[];
+  /** Couches collees (composites), ELU seulement ; absent ou vide : section ordinaire. */
+  bonded?: BondedLayer[];
 }
 
 export interface Action {

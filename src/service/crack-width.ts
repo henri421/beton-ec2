@@ -3,6 +3,7 @@ import type { ServiceOptions } from './verify-service';
 import { verifyServiceUniaxial } from './verify-service';
 import { effectiveTensionArea, equivalentBarDiameter } from './effective-area';
 import { fctmDepuisFck } from '../model/concrete';
+import { refuserCouchesCollees } from '../model/bonded';
 
 export interface CrackOptions {
   /**
@@ -68,6 +69,7 @@ export function verifyCrackWidth(
   action: Action,
   options?: CrackOptions
 ): CrackResult {
+  refuserCouchesCollees(section, 'verifyCrackWidth');
   const wMax = options?.wMax ?? 0.3;
   const kt = options?.kt ?? 0.4;
   const k1 = options?.k1 ?? 0.8;

@@ -1,6 +1,8 @@
 import type { ConcreteMaterial } from '../model/concrete';
 import type { SteelMaterial } from '../model/steel';
 import type { Section } from '../model/section';
+import type { BondedLayer, BondedMaterial } from '../model/bonded';
+import { validerCoucheCollee } from '../model/bonded';
 
 export interface Vertex {
   y: number;
@@ -63,6 +65,7 @@ export function polygonSection(params: {
   vertices: Vertex[];
   concrete: ConcreteMaterial;
   rebars: Array<{ y: number; z: number; area: number; steel: SteelMaterial }>;
+  bonded?: Array<{ y: number; z: number; area: number; material: BondedMaterial; eps0?: number }>;
 }): Section & { geometry: PolygonGeometry } {
   const centroid = polygonCentroid(params.vertices);
 
@@ -74,9 +77,23 @@ export function polygonSection(params: {
     steel: r.steel,
   }));
 
-  return {
+  const section: Section & { geometry: PolygonGeometry } = {
     geometry: { kind: 'polygon', vertices },
     concrete: params.concrete,
     rebars,
   };
+  if (params.bonded) {
+    section.bonded = params.bonded.map((c) => {
+      const couche: BondedLayer = {
+        y: c.y - centroid.y,
+        z: c.z - centroid.z,
+        area: c.area,
+        material: c.material,
+        eps0: c.eps0 ?? 0,
+      };
+      validerCoucheCollee(couche);
+      return couche;
+    });
+  }
+  return section;
 }

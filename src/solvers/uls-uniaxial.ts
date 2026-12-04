@@ -89,6 +89,115 @@ export function profondeurPivotA(d: number, epsCu2: number, epsUd: number): numb
 }
 
 /**
+ * Couche a deformation limitee : profondeur s depuis la fibre comprimee (mm) et limite de
+ * traction totale L (> 0) : eps(s) >= -L. Acier ductile : L = eps_ud ; couche collee :
+ * L = epsLim - eps0 (la couche ne voit que la deformation posterieure au collage).
+ */
+export interface CoucheLimite {
+  s: number;
+  L: number;
+  genre: 'acier' | 'collee';
+  /** Indice dans section.rebars (barre la plus basse) ou dans section.bonded. */
+  indice: number;
+}
+
+/**
+ * Couches limitees de la section dans son repere : l'acier ductile selon la regle de
+ * `steelPivot` (une seule loi, la barre la plus basse), puis les couches collees, dans
+ * l'ordre de section.bonded.
+ */
+export function couchesLimites(section: Section, zTop: number): CoucheLimite[] {
+  const couches: CoucheLimite[] = [];
+  const pivot = steelPivot(section, zTop);
+  if (pivot) {
+    const zMax = Math.max(...section.rebars.map((b) => b.z));
+    couches.push({ s: pivot.d, L: pivot.epsUd, genre: 'acier', indice: section.rebars.findIndex((b) => b.z === zMax) });
+  }
+  (section.bonded ?? []).forEach((c, indice) => {
+    const s = c.z - zTop;
+    const L = c.material.epsLim - c.eps0;
+    if (!(s >= 0)) {
+      throw new Error(`Couche collée ${indice} : la profondeur depuis la fibre comprimée doit être positive (reçue : ${s} mm).`);
+    }
+    if (!(L > 0)) {
+      throw new Error(`Couche collée ${indice} : ε_lim − ε_0 doit être strictement positif (sans unité) (reçu : ${L}).`);
+    }
+    couches.push({ s, L, genre: 'collee', indice });
+  });
+  return couches;
+}
+
+/**
+ * Pivot A generalise (figure 6.1 etendue a plusieurs couches limitees) :
+ * x_AB = max_i s_i eps_cu2 / (eps_cu2 + L_i). Au-dessus, pivot beton ; en dessous, une
+ * couche est a sa limite.
+ */
+export function profondeurPivotGeneralise(couches: CoucheLimite[], epsCu2: number): number {
+  if (couches.length === 0) throw new Error('Pivot généralisé : aucune couche limitée.');
+  return Math.max(...couches.map((c) => profondeurPivotA(c.s, epsCu2, c.L)));
+}
+
+function versCouches(pivot: SteelPivot | CoucheLimite[] | null | undefined): CoucheLimite[] | null {
+  if (!pivot) return null;
+  if (Array.isArray(pivot)) return pivot.length > 0 ? pivot : null;
+  return [{ s: pivot.d, L: pivot.epsUd, genre: 'acier', indice: 0 }];
+}
+
+/** Couche gouvernante pour x < x_AB fini : min sur s_i > x de L_i / (s_i - x). */
+function gouvernanteEnX(couches: CoucheLimite[], x: number): CoucheLimite {
+  let g: CoucheLimite | null = null;
+  for (const c of couches) {
+    if (!(c.s > x)) continue;
+    if (!g || c.L / (c.s - x) < g.L / (g.s - x)) g = c;
+  }
+  if (!g) throw new Error('Pivot généralisé : aucune couche sous l’axe neutre.');
+  return g;
+}
+
+/**
+ * Branche des couches parametree par la deformation e de la fibre haute, de
+ * e_min = -min L (traction uniforme, x = -Infinity) a eps_cu2 (x = x_AB) :
+ * k(e) = min sur s_i > 0 de (e + L_i)/s_i, x = e/k, calcule sur la couche gouvernante
+ * (x = s_g e/(e + L_g), meme expression que le pivot A d'un acier seul). Croissante en e.
+ */
+export function profondeurDepuisFibreHaute(couches: CoucheLimite[], e: number): number {
+  let g: CoucheLimite | null = null;
+  for (const c of couches) {
+    if (!(c.s > 0)) continue;
+    if (!g || (e + c.L) / c.s < (e + g.L) / g.s) g = c;
+  }
+  if (!g) throw new Error('Pivot généralisé : aucune couche sous la fibre comprimée.');
+  return (g.s * e) / (e + g.L);
+}
+
+export interface ModeRupture {
+  /** `beton` : la fibre comprimee est a eps_cu2 (x >= x_AB) ; `couche` : une couche est a sa limite. */
+  mode: 'beton' | 'couche';
+  gouvernante: CoucheLimite | null;
+  /** Taux -eps(s_i)/L_i, bornes en bas a 0, dans l'ordre de `couchesLimites`. */
+  ratios: number[];
+}
+
+/**
+ * Mode de rupture a l'ELU pour une profondeur d'axe neutre x (celle rendue par
+ * `verifyUniaxial`) : ecrasement du beton ou couche a sa limite, et taux de deformation
+ * de chaque couche limitee. Constats a presenter separement.
+ */
+export function modeRupture(section: Section, x: number): ModeRupture {
+  const { zTop, zBottom } = zRange(section);
+  const couches = couchesLimites(section, zTop);
+  if (couches.length === 0) return { mode: 'beton', gouvernante: null, ratios: [] };
+  const champ = ultimateStrainField(zTop, zBottom - zTop, x, section.concrete, couches);
+  const ratios = couches.map((c) => Math.max(0, -champ(zTop + c.s)) / c.L);
+  if (x >= profondeurPivotGeneralise(couches, section.concrete.epsCu2)) {
+    return { mode: 'beton', gouvernante: null, ratios };
+  }
+  let i = 0;
+  for (let j = 1; j < ratios.length; j++) if (ratios[j] > ratios[i]) i = j;
+  return { mode: 'couche', gouvernante: couches[i], ratios };
+}
+
+/**
  * Champ de deformation a l'ELU, figure 6.1 et 6.1(5) de l'EN 1992-1-1 :
  *  - x < x_AB, avec acier a branche inclinee (`pivot`) : pivot A, la barre la
  *    plus basse est a -eps_ud et le champ tourne autour d'elle ; x = -Infinity
@@ -105,13 +214,18 @@ export function ultimateStrainField(
   hauteur: number,
   x: number,
   concrete: { epsC2: number; epsCu2: number },
-  pivot?: SteelPivot | null
+  pivot?: SteelPivot | CoucheLimite[] | null
 ): (z: number) => number {
   const { epsC2, epsCu2 } = concrete;
-  if (pivot && x < profondeurPivotA(pivot.d, epsCu2, pivot.epsUd)) {
-    const { d, epsUd } = pivot;
-    if (x === -Infinity) return () => -epsUd;
-    return (z: number) => (epsUd * (x - (z - zTop))) / (d - x);
+  const couches = versCouches(pivot);
+  if (couches && x < profondeurPivotGeneralise(couches, epsCu2)) {
+    if (x === -Infinity) {
+      const Lmin = Math.min(...couches.map((c) => c.L));
+      return () => -Lmin;
+    }
+    // La couche gouvernante peut changer avec x : celle qui atteint sa limite la premiere.
+    const { s, L } = gouvernanteEnX(couches, x);
+    return (z: number) => (L * (x - (z - zTop))) / (s - x);
   }
   if (x <= hauteur) return concretePivotStrainField(zTop, x, epsCu2);
   if (x === Infinity) return () => epsC2;
@@ -162,9 +276,11 @@ export function verifyUniaxial(section: Section, action: Action, norm: NormProfi
   // et on retient le premier franchissement, celui du plus grand moment. Un pic
   // plus etroit que le pas du balayage serait manque : le solveur refuserait
   // alors un N de la toute fin du domaine, du cote sur.
-  const pivot = steelPivot(section, zTop);
-  // Borne basse de la recherche : x_AB avec pivot A, sinon 1e-3 (comportement d'avant).
-  const xBorne = pivot ? profondeurPivotA(pivot.d, section.concrete.epsCu2, pivot.epsUd) : 1e-3;
+  const couches = couchesLimites(section, zTop);
+  const pivot = couches.length > 0 ? couches : null;
+  const epsCu2 = section.concrete.epsCu2;
+  // Borne basse de la recherche : x_AB avec des couches limitees, sinon 1e-3 (comportement d'avant).
+  const xBorne = pivot ? profondeurPivotGeneralise(pivot, epsCu2) : 1e-3;
   const strainField = (x: number) => ultimateStrainField(zTop, totalDepth, x, section.concrete, pivot);
 
   const netForceAt = (x: number): number => integrate(section, strainField(x), norm.nBands).N;
@@ -173,19 +289,30 @@ export function verifyUniaxial(section: Section, action: Action, norm: NormProfi
   const nonConverge = { neutralAxisDepth: NaN, M_Rd: NaN, N_Rd: NaN, converged: false };
 
   if (pivot) {
-    if (netForceAt(-Infinity) > target) return nonConverge;
     if (netForceAt(xBorne) >= target) {
-      // Branche A : bissection sur eps_haut dans [-eps_ud ; eps_cu2], x = d eps_haut / (eps_haut + eps_ud).
-      const { d, epsUd } = pivot;
-      const epsCu2 = section.concrete.epsCu2;
-      const xDeEps = (e: number): number => (e === -epsUd ? -Infinity : (d * e) / (e + epsUd));
-      let loA = -epsUd;
+      // Branche des couches, parametree par eps_haut dans [e_min ; eps_cu2]. N n'y est pas
+      // monotone (une fibre sous la couche gouvernante se tend davantage quand x croit) :
+      // balayage depuis eps_cu2 et premier franchissement, puis bissection.
+      const eMin = -Math.min(...pivot.map((c) => c.L));
+      const xDeEps = (e: number): number => (e === eMin ? -Infinity : profondeurDepuisFibreHaute(pivot, e));
+      const PAS_A = 48;
       let hiA = epsCu2;
-      for (let iter = 0; iter < 60; iter++) {
-        const m = (loA + hiA) / 2;
-        if (netForceAt(xDeEps(m)) - target < 0) loA = m; else hiA = m;
+      let loA: number | null = null;
+      for (let j = 1; j <= PAS_A; j++) {
+        const e = j === PAS_A ? eMin : epsCu2 - ((epsCu2 - eMin) * j) / PAS_A;
+        if (netForceAt(xDeEps(e)) <= target) {
+          loA = e;
+          break;
+        }
+        hiA = e;
       }
-      const xA = xDeEps((loA + hiA) / 2);
+      if (loA === null) return nonConverge;
+      let lo: number = loA;
+      for (let iter = 0; iter < 60; iter++) {
+        const m: number = (lo + hiA) / 2;
+        if (netForceAt(xDeEps(m)) - target < 0) lo = m; else hiA = m;
+      }
+      const xA = xDeEps((lo + hiA) / 2);
       const resA = integrate(section, strainField(xA), norm.nBands);
       return { neutralAxisDepth: xA, M_Rd: resA.M, N_Rd: resA.N, converged: true };
     }

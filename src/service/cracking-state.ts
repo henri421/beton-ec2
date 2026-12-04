@@ -5,6 +5,7 @@ import { rectangleToPolygon } from '../geometry/rectangle';
 import { fctmDepuisFck } from '../model/concrete';
 import { uncrackedProperties } from './uncracked-section';
 import { verifyServiceUniaxial } from './verify-service';
+import { refuserCouchesCollees } from '../model/bonded';
 
 /**
  * ETAT DE FISSURATION D'UNE SECTION EN SERVICE (EN 1992-1-1 §7.1(2)).
@@ -288,6 +289,7 @@ export function crackingState(
   action: Action,
   options?: CrackingStateOptions
 ): CrackingStateResult {
+  refuserCouchesCollees(section, 'crackingState');
   const n = options?.n ?? 15;
   const nBands = options?.nBands ?? 400;
   const fctEff = options?.fctEff ?? fctmDepuisFck(section.concrete.fck);
@@ -357,6 +359,7 @@ export function verifyServiceState(
   action: Action,
   options?: CrackingStateOptions
 ): ServiceStateResult {
+  refuserCouchesCollees(section, 'verifyServiceState');
   const limits = options?.limits ?? LIMITES_PAR_DEFAUT;
   const cracking = crackingState(section, action, options);
 

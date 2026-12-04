@@ -23,6 +23,7 @@ const NOMS = [
   'cheminTranchantAvecCadres', 'cheminTranchantSansCadres', 'cheminTranchantSansCadres2023',
   'GAMMA_V_2023', 'fctm2023', 'ddg2023', 'shearWithoutLinks2023', 'minimumFlexuralArea2023', 'minimumFlexuralArea2004',
   'armatureRequise', 'sectionRectOuTe', 'armatureMinimaleFlexion',
+  'createBonded', 'bondedStress', 'modeRupture',
 ];
 
 describe('entree publique de beton-ec2', () => {

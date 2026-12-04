@@ -2,6 +2,7 @@ import type { Section, Action } from '../model/section';
 import type { Vertex } from '../geometry/polygon';
 import { rectangleToPolygon } from '../geometry/rectangle';
 import { crackedProperties } from './cracked-section';
+import { refuserCouchesCollees } from '../model/bonded';
 
 /** Limites de contrainte en service (EN 1992-1-1 §7.2). */
 export interface ServiceLimits {
@@ -76,6 +77,7 @@ export function verifyServiceUniaxial(
   action: Action,
   options?: ServiceOptions
 ): ServiceResult {
+  refuserCouchesCollees(section, 'verifyServiceUniaxial');
   const n = options?.n ?? 15;
   const limits = options?.limits ?? LIMITES_PAR_DEFAUT;
   const nBands = options?.nBands ?? 400;

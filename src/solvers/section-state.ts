@@ -7,6 +7,7 @@ import { integrateRectangle } from '../integration/fiber-rectangle';
 import { integratePolygon } from '../integration/fiber-polygon';
 import { concreteStress } from '../constitutive/concrete-law';
 import { steelStress } from '../constitutive/steel-law';
+import { refuserCouchesCollees } from '../model/bonded';
 
 /**
  * ETAT D'EQUILIBRE D'UNE SECTION SOUS UNE SOLLICITATION DONNEE (ELU).
@@ -158,6 +159,7 @@ export function sectionStateAt(
   norm: NormProfile,
   options?: SectionStateOptions
 ): SectionStateResult {
+  refuserCouchesCollees(section, 'sectionStateAt');
   const nBands = options?.nBands ?? norm.nBands;
   const tolerance = options?.tolerance ?? 1e-3;
 

@@ -2,6 +2,7 @@ import type { Section } from '../model/section';
 import type { Vertex } from '../geometry/polygon';
 import { rectangleToPolygon } from '../geometry/rectangle';
 import { polygonSpansAtZ } from '../geometry/scanline';
+import { refuserCouchesCollees } from '../model/bonded';
 
 /** Caracteristiques de la section homogeneisee fissuree, autour du centroide. */
 export interface HomogenisedProperties {
@@ -43,6 +44,7 @@ export function crackedProperties(
   n: number,
   nBands: number
 ): HomogenisedProperties {
+  refuserCouchesCollees(section, 'crackedProperties');
   const vertices = verticesDe(section);
   const zValues = vertices.map((v) => v.z);
   const zTop = Math.min(...zValues);

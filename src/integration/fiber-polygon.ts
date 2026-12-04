@@ -3,6 +3,7 @@ import type { PolygonGeometry } from '../geometry/polygon';
 import { polygonWidthAtZ } from '../geometry/scanline';
 import { concreteStress } from '../constitutive/concrete-law';
 import { steelStress } from '../constitutive/steel-law';
+import { bondedStress } from '../constitutive/bonded-law';
 import type { StressResultant } from './fiber-rectangle';
 
 /**
@@ -46,6 +47,13 @@ export function integratePolygon(
     const arm = -rebar.z;
     N += netForce;
     M += netForce * arm;
+  }
+
+  // Couches collees : exterieures au contour, aucun beton deplace.
+  for (const couche of section.bonded ?? []) {
+    const force = bondedStress(strainAt(couche.z), couche) * couche.area;
+    N += force;
+    M += force * -couche.z;
   }
 
   return { N: N / 1000, M: M / 1e6 };

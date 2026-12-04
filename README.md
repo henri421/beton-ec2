@@ -16,6 +16,11 @@ poutres continues, et à terme poteau, semelle, voile, dalle).
   placement des barres.
 - **Flexion composée à l'ELU** : intégration par fibres, flexion simple et déviée, diagrammes
   d'interaction N-M, taux de travail (§6.1).
+- **Couches collées** (composites, v0.10.0) : couche élastique en traction posée sur un support
+  déjà déformé (`createBonded`, `bonded` des constructeurs de section), pivot A généralisé à
+  plusieurs couches limitées et mode de rupture (`modeRupture`). ELU seulement : les fonctions de
+  service refusent une section qui en porte. Les formules propres au FRP restent dans
+  `renforcements-composites`.
 - **Effort tranchant** : sans et avec armatures d'âme (§6.2).
 - **ELS** : contraintes, état de fissuration, ouverture des fissures, courbure (§7).
   `etatsDeFissuration` : M_cr, verdict et états homogénéisés I et II (axe neutre, inertie,

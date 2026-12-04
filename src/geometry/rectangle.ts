@@ -2,6 +2,8 @@ import type { ConcreteMaterial } from '../model/concrete';
 import type { SteelMaterial } from '../model/steel';
 import type { Section, RebarLayer } from '../model/section';
 import type { PolygonGeometry } from './polygon';
+import type { BondedLayer, BondedMaterial } from '../model/bonded';
+import { validerCoucheCollee } from '../model/bonded';
 
 export interface RectangularGeometry {
   kind: 'rectangle';
@@ -29,6 +31,7 @@ export function rectangularSection(params: {
   height: number;
   concrete: ConcreteMaterial;
   rebars: RebarParDepth[] | RebarLayer[];
+  bonded?: Array<{ depthFromTop: number; area: number; material: BondedMaterial; eps0?: number } | BondedLayer>;
 }): Section & { geometry: RectangularGeometry } {
   const rebars: RebarLayer[] = params.rebars.map((r: RebarParDepth | RebarLayer) =>
     'depthFromTop' in r
@@ -36,11 +39,22 @@ export function rectangularSection(params: {
       : r
   );
 
-  return {
+  const section: Section & { geometry: RectangularGeometry } = {
     geometry: { kind: 'rectangle', width: params.width, height: params.height },
     concrete: params.concrete,
     rebars,
   };
+  if (params.bonded) {
+    section.bonded = params.bonded.map((c) => {
+      const couche: BondedLayer =
+        'depthFromTop' in c
+          ? { y: 0, z: c.depthFromTop - params.height / 2, area: c.area, material: c.material, eps0: c.eps0 ?? 0 }
+          : c;
+      validerCoucheCollee(couche);
+      return couche;
+    });
+  }
+  return section;
 }
 
 /**

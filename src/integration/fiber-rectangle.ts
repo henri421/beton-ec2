@@ -2,6 +2,7 @@ import type { Section } from '../model/section';
 import type { RectangularGeometry } from '../geometry/rectangle';
 import { concreteStress } from '../constitutive/concrete-law';
 import { steelStress } from '../constitutive/steel-law';
+import { bondedStress } from '../constitutive/bonded-law';
 
 export interface StressResultant {
   /** Effort normal resultant (kN), positif en compression. */
@@ -45,6 +46,13 @@ export function integrateRectangle(
     const arm = -rebar.z;
     N += netForce;
     M += netForce * arm;
+  }
+
+  // Couches collees : exterieures au contour, aucun beton deplace.
+  for (const couche of section.bonded ?? []) {
+    const force = bondedStress(strainAt(couche.z), couche) * couche.area;
+    N += force;
+    M += force * -couche.z;
   }
 
   return { N: N / 1000, M: M / 1e6 };

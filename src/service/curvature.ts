@@ -3,6 +3,7 @@ import { crackedProperties } from './cracked-section';
 import { uncrackedProperties } from './uncracked-section';
 import { verifyServiceUniaxial } from './verify-service';
 import { fctmDepuisFck } from '../model/concrete';
+import { refuserCouchesCollees } from '../model/bonded';
 
 export interface CurvatureOptions {
   /** Coefficient d'equivalence, la meme convention qu'en session 6. Defaut 15. */
@@ -71,6 +72,7 @@ export function sectionCurvature(
   action: Action,
   options?: CurvatureOptions
 ): CurvatureResult {
+  refuserCouchesCollees(section, 'sectionCurvature');
   const n = options?.n ?? 15;
   const nBands = options?.nBands ?? 400;
   const beta = options?.beta ?? 0.5;

@@ -29,7 +29,7 @@ export function rotateSection(section: Section, theta: number): Section & { geom
   const base =
     section.geometry.kind === 'rectangle' ? rectangleToPolygon(section.geometry) : section.geometry;
 
-  return {
+  const tournee: Section & { geometry: PolygonGeometry } = {
     geometry: { kind: 'polygon', vertices: base.vertices.map((v) => rotatePoint(v, theta)) },
     concrete: section.concrete,
     rebars: section.rebars.map((r) => {
@@ -37,6 +37,13 @@ export function rotateSection(section: Section, theta: number): Section & { geom
       return { y: p.y, z: p.z, area: r.area, steel: r.steel };
     }),
   };
+  if (section.bonded) {
+    tournee.bonded = section.bonded.map((c) => {
+      const p = rotatePoint(c, theta);
+      return { y: p.y, z: p.z, area: c.area, material: c.material, eps0: c.eps0 };
+    });
+  }
+  return tournee;
 }
 
 export interface MomentVector {
