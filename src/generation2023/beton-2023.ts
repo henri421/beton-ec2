@@ -54,6 +54,106 @@ export function shearWithoutLinks2023(e: Tranchant2023Entree): Tranchant2023Resu
   return { ddg, rho, tauMin, tauRdc, VRdc: (tauRdc * e.b * 0.9 * e.d) / 1000 };
 }
 
+export interface TranchantCadres2023Entree {
+  fck: number;
+  fywk: number;
+  gammaC: number;
+  gammaS: number;
+  /** Largeur de l'ame (mm). */
+  bw: number;
+  /** Hauteur utile (mm). */
+  d: number;
+  /** Aire des cadres (mm2), cadres droits, alpha = 90 degres. */
+  Asw: number;
+  /** Espacement des cadres (mm). */
+  s: number;
+  /** cot(theta) : defaut 1 ; 1 <= cot(theta) <= 2,5 (8.41), sinon refus. */
+  cotTheta?: number;
+  /** nu : defaut 0,5 (8.2.3(6)). */
+  nu?: number;
+}
+
+export interface TranchantCadres2023Resultat {
+  cotTheta: number;
+  nu: number;
+  /** z = 0,9 d (8.2.1) (mm). */
+  z: number;
+  /** eta_cc = min(1 ; (40 / f_ck)^(1/3)), k_tc = 1. */
+  etaCc: number;
+  /** f_cd = eta_cc f_ck / gamma_C (MPa). */
+  fcd: number;
+  /** f_ywd = f_ywk / gamma_S (MPa). */
+  fywd: number;
+  /** rho_w = A_sw / (b_w s) (8.43). */
+  rhoW: number;
+  /** tau_Rd,sy = rho_w f_ywd cot(theta) (8.42) (MPa). */
+  tauRdsy: number;
+  /** tau_Rd,max = nu f_cd / (cot(theta) + 1 / cot(theta)) (8.44) (MPa). */
+  tauRdmax: number;
+  /** V_Rd,s = tau_Rd,sy b_w z / 1000 (kN). */
+  VRds: number;
+  /** V_Rd,max = tau_Rd,max b_w z / 1000 (kN). */
+  VRdmax: number;
+  /** V_Rd = min(V_Rd,s ; V_Rd,max) (kN). */
+  VRd: number;
+  /** Vrai si les bielles gouvernent (V_Rd,max < V_Rd,s). */
+  strutsGovern: boolean;
+}
+
+/** Valeur strictement positive et finie, sinon refus nommant la grandeur. */
+function positif(nom: string, valeur: number): number {
+  if (!Number.isFinite(valeur) || valeur <= 0) {
+    throw new Error(`${nom} doit etre fini et strictement positif (recu ${valeur})`);
+  }
+  return valeur;
+}
+
+/**
+ * V_Rd avec armatures d'effort tranchant (cadres droits), EN 1992-1-1:2023 (8.41) a (8.44).
+ * Refus si cot(theta) est hors de [1 ; 2,5] ou si une grandeur n'est pas strictement positive.
+ */
+export function shearWithLinks2023(e: TranchantCadres2023Entree): TranchantCadres2023Resultat {
+  const cotTheta = e.cotTheta ?? 1;
+  if (!Number.isFinite(cotTheta) || cotTheta < 1 || cotTheta > 2.5) {
+    throw new Error(`cot(theta) doit etre compris entre 1 et 2,5 (recu ${cotTheta})`);
+  }
+  const nu = e.nu ?? 0.5;
+  const fck = positif('f_ck', e.fck);
+  const fywk = positif('f_ywk', e.fywk);
+  const gammaC = positif('gamma_C', e.gammaC);
+  const gammaS = positif('gamma_S', e.gammaS);
+  const bw = positif('b_w', e.bw);
+  const d = positif('d', e.d);
+  const Asw = positif('A_sw', e.Asw);
+  const s = positif('s', e.s);
+  positif('nu', nu);
+
+  const z = 0.9 * d;
+  const etaCc = Math.min(1, (40 / fck) ** (1 / 3));
+  const fcd = (etaCc * fck) / gammaC;
+  const fywd = fywk / gammaS;
+  const rhoW = Asw / (bw * s);
+  const tauRdsy = rhoW * fywd * cotTheta;
+  const tauRdmax = (nu * fcd) / (cotTheta + 1 / cotTheta);
+  const VRds = (tauRdsy * bw * z) / 1000;
+  const VRdmax = (tauRdmax * bw * z) / 1000;
+  return {
+    cotTheta,
+    nu,
+    z,
+    etaCc,
+    fcd,
+    fywd,
+    rhoW,
+    tauRdsy,
+    tauRdmax,
+    VRds,
+    VRdmax,
+    VRd: Math.min(VRds, VRdmax),
+    strutsGovern: VRdmax < VRds,
+  };
+}
+
 /**
  * Armature minimale de flexion d'une section rectangulaire, EN 1992-1-1:2023 (12.1) :
  * A_s,min = M_cr / (f_yk z), avec M_cr = f_ctm b h² / 6 et z = 0,9 d (mm²).

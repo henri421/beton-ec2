@@ -177,9 +177,12 @@ export {
 } from './detailing/meyer-restraint';
 
 // --- EN 1992-1-1:2023 (2e generation) : tranchant sans cadres, f_ctm, minimum de flexion ---
-export type { Tranchant2023Entree, Tranchant2023Resultat } from './generation2023/beton-2023';
+export type {
+  Tranchant2023Entree, Tranchant2023Resultat, TranchantCadres2023Entree, TranchantCadres2023Resultat,
+} from './generation2023/beton-2023';
 export {
-  GAMMA_V_2023, fctm2023, ddg2023, shearWithoutLinks2023, minimumFlexuralArea2023, minimumFlexuralArea2004,
+  GAMMA_V_2023, fctm2023, ddg2023, shearWithoutLinks2023, shearWithLinks2023,
+  minimumFlexuralArea2023, minimumFlexuralArea2004,
 } from './generation2023/beton-2023';
 
 // --- Chemins de calcul (VerificationMoteur d'aedificium-ui) : note et classeur Excel communs ---

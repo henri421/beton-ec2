@@ -21,7 +21,7 @@ const NOMS = [
   'verifySection', 'verifyServiceState', 'verifyServiceUniaxial', 'verifyShear', 'verifyUniaxial',
   'webReinforcementRatio',
   'cheminTranchantAvecCadres', 'cheminTranchantSansCadres', 'cheminTranchantSansCadres2023',
-  'GAMMA_V_2023', 'fctm2023', 'ddg2023', 'shearWithoutLinks2023', 'minimumFlexuralArea2023', 'minimumFlexuralArea2004',
+  'GAMMA_V_2023', 'fctm2023', 'ddg2023', 'shearWithoutLinks2023', 'shearWithLinks2023', 'minimumFlexuralArea2023', 'minimumFlexuralArea2004',
   'armatureRequise', 'sectionRectOuTe', 'armatureMinimaleFlexion',
   'createBonded', 'bondedStress', 'modeRupture',
 ];
